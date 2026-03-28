@@ -5,6 +5,16 @@ export const createOrder = mutation({
   args: {
     clientId: v.id("users"),
     productId: v.id("products"),
+    measurements: v.optional(
+      v.object({
+        size: v.optional(v.union(v.literal("XS"), v.literal("S"), v.literal("M"), v.literal("L"), v.literal("XL"))),
+        height: v.optional(v.number()),
+        chest: v.optional(v.number()),
+        waist: v.optional(v.number()),
+        hips: v.optional(v.number()),
+        notes: v.optional(v.string()),
+      }),
+    ),
   },
   handler: async (ctx, args) => {
     const product = await ctx.db.get(args.productId);
@@ -23,6 +33,8 @@ export const createOrder = mutation({
       franchiseeId: franchisee._id,
       productId: args.productId,
       productName: product.name,
+      price: product.price,
+      measurements: args.measurements,
       status: autoAccepted ? "in_production" : "placed",
       autoAccepted,
       createdAt: Date.now(),
@@ -67,6 +79,16 @@ export const getClientOrders = query({
     return await ctx.db
       .query("orders")
       .withIndex("by_clientId", (q) => q.eq("clientId", args.clientId))
+      .collect();
+  },
+});
+
+export const getFranchiseeOrders = query({
+  args: { franchiseeId: v.id("users") },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("orders")
+      .withIndex("by_franchiseeId", (q) => q.eq("franchiseeId", args.franchiseeId))
       .collect();
   },
 });
