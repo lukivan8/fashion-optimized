@@ -33,6 +33,17 @@ export default defineSchema({
       v.literal("done"),
     ),
     autoAccepted: v.boolean(),
+    price: v.optional(v.number()),
+    measurements: v.optional(
+      v.object({
+        size: v.optional(v.union(v.literal("XS"), v.literal("S"), v.literal("M"), v.literal("L"), v.literal("XL"))),
+        height: v.optional(v.number()),
+        chest: v.optional(v.number()),
+        waist: v.optional(v.number()),
+        hips: v.optional(v.number()),
+        notes: v.optional(v.string()),
+      }),
+    ),
     createdAt: v.number(),
   })
     .index("by_status", ["status"])
